@@ -1,0 +1,45 @@
+/* SHARED DESIGN LAYER - the same, byte for byte, in every app of the family (see src/SHARED.md). */
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font: 400 var(--fs-14)/20px var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+
+::selection { background: rgb(255 255 255 / 0.15); }
+
+::-webkit-scrollbar { width: var(--scrollbar); height: var(--scrollbar); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-xs); border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); background-clip: padding-box; }
+
+/* The keyboard gets a ring, the mouse does not. */
+:focus { outline: none; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* `num-sans` - figures that line up, in running text. */
+.mono, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-12); }
+.num-sans { font-variant-numeric: tabular-nums; }
+
+.i { flex: 0 0 auto; display: block; }
+
+/* A mark beside words: dots and spinners have no baseline of their own. */
+.icon-line { display: flex; align-items: center; gap: var(--s2); margin: 0; }
+
+.muted { color: var(--text-muted); }
+.faint { color: var(--text-faint); }
+.spacer { flex: 1; }
+
+/* Decorative motion is written only inside `@media (prefers-reduced-motion: no-preference)`. Motion that says
+   "still working" (spinner, busy dot) runs always, slower when motion is reduced (see components.css).
+   No rule silences animations for every element at once: that once froze a loader. */

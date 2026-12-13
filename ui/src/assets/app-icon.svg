@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1024" height="1024">
+  <defs>
+    <g id="mark" fill="none" stroke-linecap="round" stroke-linejoin="round"
+       transform="translate(12 12) scale(1.1364) translate(-12 -12)">
+      <rect x="4" y="7.5" width="16" height="9" rx="4.5"/>
+      <path d="M8.5 10.5v3M7 12h3"/>
+      <path d="M15.5 12h.01"/>
+    </g>
+  </defs>
+  <use href="#mark" stroke="#101012" stroke-opacity=".96" stroke-width="3.312"/>
+  <use href="#mark" stroke="#F4F4F6" stroke-width="1.966"/>
+</svg>
