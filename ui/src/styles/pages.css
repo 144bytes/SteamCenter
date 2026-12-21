@@ -1,0 +1,23 @@
+/* SteamCenter's own styles: only what the shared components don't cover (the idling bar, the profile)
+   built from the shared tokens (tokens.css, components.css) - no colours or sizes of its own. */
+
+/* A game running by hand: its stop button is in the active colour. */
+.ab.icon.ghost.on { color: var(--text-primary); }
+
+.idle-bar { display: flex; align-items: center; gap: var(--s5); }
+.idle-state { flex: 1; min-width: 0; display: flex; }
+
+.profile-card { display: flex; gap: var(--s4); align-items: center; }
+.avatar { width: 72px; height: 72px; border-radius: var(--radius-md); flex: 0 0 auto; }
+.profile-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s3); container-type: inline-size; }
+.profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Four facts in a row: the SteamID is never cut, the others share what is left. */
+@container (min-width: 481px) {
+  .profile-id .meta-row { grid-template-columns: repeat(3, minmax(0, 1fr)) max-content; }
+}
+/* What the profile wears now, beside its picker. */
+.thumb {
+  width: 56px; height: var(--h-md); border-radius: var(--radius-inner); overflow: hidden;
+  background: var(--surface-3); flex: 0 0 auto;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }

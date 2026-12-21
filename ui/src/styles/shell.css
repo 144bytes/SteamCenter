@@ -1,0 +1,165 @@
+/* SHARED DESIGN LAYER - the same, byte for byte, in every app of the family (see src/SHARED.md). */
+
+/* -- shell ----------------------------------------------------------- */
+/* A 1 px line under the system title bar: the sidebar's border meets it instead of ending in nothing. */
+/* The family's floor, 960x600: a window that can be made smaller (Edge in app mode, a tab) scrolls instead. */
+.shell { display: flex; height: 100%; min-width: 960px; min-height: 600px; border-top: 1px solid var(--border-subtle); }
+
+.sidebar {
+  width: var(--sidebar);
+  flex: 0 0 var(--sidebar);
+  background: var(--bg-subtle);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4) var(--s3);
+  overflow-y: auto;
+}
+
+/* The app's name, words only (the icon is on the taskbar already), its left edge on the menu icons' edge. */
+.brand { display: flex; align-items: center; height: var(--h-md); padding: 0 var(--s3); margin-bottom: var(--s5); }
+.brand-name { font-size: var(--fs-14); font-weight: 600; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nav { position: relative; display: flex; flex-direction: column; gap: 2px; }
+/* A group's name, above its `.nav`. */
+.nav-label { font-size: var(--fs-12); line-height: 16px; font-weight: 500; color: var(--text-muted); padding: 0 var(--s3); margin: var(--s4) 0 var(--s2); }
+.brand + .nav-label { margin-top: 0; }
+/* The active row's backing moves to the row picked; the list sets --i, the active row's index. */
+.nav-indicator {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--h-md);
+  border-radius: var(--radius-pill); background: var(--surface-3);
+  transform: translateY(calc(var(--i, 0) * (var(--h-md) + 2px)));
+  pointer-events: none;
+}
+
+/* The main menu and the tabs of a page are the same rows. */
+.nav-item, .tab {
+  position: relative;
+  display: flex; align-items: center; height: var(--h-md); width: 100%; padding: 0 var(--s3);
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-secondary);
+  font-size: var(--fs-14); font-weight: 500; cursor: pointer; text-align: left; white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.nav-item { gap: var(--s2); }
+.nav-item > span { overflow: hidden; text-overflow: ellipsis; }
+.nav-item:hover, .tab:hover { color: var(--text-primary); background: var(--hover); }
+.nav-item.active, .tab.active { color: var(--text-primary); background: none; }
+.nav-spacer { flex: 1; min-height: var(--s5); }
+.nav-foot { padding: 0 var(--s3); }
+.nav-foot-link { display: flex; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.nav-foot-link:hover .status-text { color: var(--text-primary); }
+
+/* The tray icon's menu fills its own small window (180x84, see app/src/platform/tray.rs). */
+.tray-menu {
+  height: 100%; display: flex; flex-direction: column; gap: 2px;
+  padding: var(--s1); background: var(--surface-1); border: 1px solid var(--border);
+}
+
+/* Room for the scrollbar is kept: content doesn't shift when the page starts to scroll. */
+.main { flex: 1; overflow: auto; scrollbar-gutter: stable; padding: var(--s6) var(--s6) var(--s7); min-width: 0; }
+
+/* -- page scaffolding ------------------------------------------------ */
+/* The page sets the gaps between its blocks; the blocks bring no margins. */
+.page { display: flex; flex-direction: column; gap: var(--s4); }
+.page > * { margin-top: 0; margin-bottom: 0; }
+.page > .page-head { margin-bottom: var(--s2); }
+.page > :not(.page-head) + .section-head { margin-top: var(--s4); }
+.page > .section-head { margin-bottom: calc(var(--s2) - var(--s4)); }
+
+/* The words give up width, the buttons never do; when the words get too narrow, the buttons move under them. */
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s4); }
+.page-head > :first-child { flex: 1 1 320px; min-width: 0; }
+.page-title { font-size: var(--fs-24); line-height: 32px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); margin: 0 0 0 -1px; }
+.page-sub { color: var(--text-muted); font-size: var(--fs-14); line-height: 20px; margin: var(--s1) 0 0; }
+.page-actions { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); align-items: center; flex: 0 0 auto; max-width: 100%; }
+
+.section-head { display: flex; align-items: center; gap: var(--s2); min-height: var(--h-sm); }
+.section-title {
+  font-size: var(--fs-16); line-height: 24px; font-weight: 500; color: var(--text-primary); margin: 0;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.section-head .ab, .section-head > .tip, .section-head > .busy { margin-left: auto; }
+/* Under a title with a description, the header's button stays level with the title. */
+.section-head:has(> .section-words) { align-items: flex-start; justify-content: space-between; }
+/* The close or refresh button of a card's head is a filled circle. */
+.card .section-head .ab.icon { background: var(--surface-3); color: var(--text-primary); }
+.card .section-head .ab.icon:hover:not(:disabled) { background: color-mix(in srgb, var(--surface-3), var(--text-primary) 6%); }
+/* A title with its description (SectionHead `sub`, or .card-title and .card-desc by hand). */
+.section-words { min-width: 0; }
+.card-title { font-size: var(--fs-16); line-height: 24px; font-weight: 500; color: var(--text-primary); margin: 0; }
+.card-desc, .section-sub { font-size: var(--fs-14); line-height: 20px; color: var(--text-muted); margin: var(--s1) 0 0; }
+
+/* "Items › Example": the first step leads back. */
+.crumb {
+  background: none; border: 0; padding: 0; font: inherit; font-size: var(--fs-14); line-height: 24px;
+  color: var(--text-muted); cursor: pointer; white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.crumb:hover:not(:disabled) { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+/* As a section's title, the first step is as large as the last. */
+.section-head.crumbs .crumb { font-size: var(--fs-16); font-weight: 500; }
+.crumb:disabled { cursor: not-allowed; opacity: .5; }
+.crumb-sep { color: var(--text-faint); }
+
+.stack { display: flex; flex-direction: column; gap: var(--s4); }
+
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: var(--card-pad);
+}
+/* A card's actions at its foot, to the right, the main one last; something of the left goes before a `.spacer`. */
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2); margin-top: var(--card-pad); }
+.card-actions:first-child { margin-top: 0; }
+/* In a narrow card the buttons take its width and stack, the main one (last) first. */
+@container (max-width: 320px) {
+  .card-actions:not(.entity-foot) { flex-direction: column-reverse; align-items: stretch; }
+  .card-actions:not(.entity-foot) > .spacer { display: none; }
+}
+/* EntityCard's foot: two groups in one row; when they no longer fit, each takes a row of its own, centred - with no
+   threshold, whatever the number of buttons. A group alone in its row is as wide as the foot (100% = 100cqw), and
+   only then its spacers may grow; beside the other group they stay 0 wide (their negative margin takes back the gap). */
+.entity-foot { container-type: inline-size; justify-content: space-between; }
+.entity-foot-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.entity-foot-group.end { margin-left: auto; justify-content: flex-end; }
+.entity-foot:has(> .entity-foot-group + .entity-foot-group) > .entity-foot-group { flex: 1 1 auto; }
+.entity-foot:has(> .entity-foot-group + .entity-foot-group) > .entity-foot-group::before,
+.entity-foot:has(> .entity-foot-group + .entity-foot-group) > .entity-foot-group::after {
+  content: ""; flex: 1 1 0; margin-inline: calc(var(--s2) / -2);
+  max-width: max(0px, (100% - 100cqw) * 1000 + 100000px);
+}
+
+.empty {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: var(--s6) var(--s4); text-align: center;
+  color: var(--text-muted); font-size: var(--fs-14); line-height: 20px;
+}
+/* An empty state with a face: an icon box, a title, one line. */
+.empty-icon {
+  width: 40px; height: 40px; margin: 0 auto var(--s3); border-radius: var(--radius-sm);
+  background: var(--surface-3); color: var(--text-primary); display: grid; place-items: center;
+}
+.empty-title { font-size: var(--fs-16); line-height: 24px; font-weight: 500; color: var(--text-primary); margin: 0 0 var(--s1); }
+
+/* -- splash ---------------------------------------------------------- */
+.splash { padding: var(--s7); max-width: 560px; }
+
+/* -- toasts ---------------------------------------------------------- */
+/* Centred by layout, not by translate(-50%): text on a half pixel blurs. */
+.toasts {
+  position: fixed; bottom: var(--s4); left: 0; right: 0; pointer-events: none;
+  z-index: 120; display: flex; flex-direction: column; gap: var(--s2); align-items: center;
+}
+.toast {
+  pointer-events: auto;
+  background: var(--surface-1); border: 1px solid var(--border); color: var(--text-primary);
+  border-radius: var(--radius-md); padding: var(--s2) var(--s4); font-size: var(--fs-14); line-height: 20px;
+  box-shadow: var(--shadow-pop); max-width: min(460px, 100% - 32px);
+}
+.toast.err { border-color: var(--danger-line); color: var(--danger); }
+.toast.ok { border-color: var(--success-line); }
+
+/* -- motion (decorative: only when the system does not ask for less) - */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-indicator { transition: transform var(--dur-3) var(--ease-out); }
+  .toast { animation: rise-in var(--dur-3) var(--ease-out); }
+}

@@ -1,0 +1,129 @@
+/* SHARED DESIGN LAYER - the same, byte for byte, in every app of the family (see src/SHARED.md).
+   Every size, gap, radius, colour and motion of the interface comes from here.
+   The fonts are bundled: no network while the app runs. */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+:root {
+  --status-dot: 8px;
+  --settings-max: 1640px;
+  color-scheme: dark;
+
+  /* surfaces: the page, then cards, tiles inside them, and what is pressed or picked */
+  --bg: #0A0A0A;
+  --bg-subtle: #171717;
+  --surface-1: #171717;
+  --surface-2: #1F1F1F;
+  --surface-3: #262626;
+  /* fields are filled, not framed */
+  --field: rgb(255 255 255 / 0.07);
+  --overlay: rgb(0 0 0 / 0.3);
+  --blur-overlay: 8px;
+
+  --border-subtle: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.1);
+  --border-strong: rgb(255 255 255 / 0.18);
+
+  --text-faint: #737373;
+  --text-muted: #A1A1A1;
+  --text-secondary: #E5E5E5;
+  --text-primary: #FAFAFA;
+
+  /* the main button */
+  --primary: #E5E5E5;
+  --primary-text: #171717;
+
+  /* status: good, attention, bad - the colour itself for text and dots, 12 % of it under a badge.
+     The codes read the same from both ends. */
+  --success: #4ADDA4;
+  --warning: #F2992F;
+  --danger: #F6666F;
+  --info: #8EC5FF;
+  --success-bg: rgb(74 221 164 / 0.12);
+  --success-line: rgb(74 221 164 / 0.36);
+  --warning-bg: rgb(242 153 47 / 0.12);
+  --warning-line: rgb(242 153 47 / 0.36);
+  --danger-bg: rgb(246 102 111 / 0.12);
+  --danger-line: rgb(246 102 111 / 0.36);
+  --hover: rgb(255 255 255 / 0.05);
+
+  /* a chart that judges nothing is grey, the newest or picked value the lightest */
+  --series-1: #D4D4D4;
+  --series-2: #737373;
+  --series-3: #525252;
+  --series-4: #404040;
+  --series-5: #262626;
+  /* several series told apart on one chart; never green, orange or red, which carry meaning */
+  --cat-1: #8EC5FF;
+  --cat-2: #A78BFA;
+  --cat-3: #4FC4CF;
+  --cat-4: #F07CC8;
+  --cat-5: #2B7FFF;
+
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* the 4/8 px grid: every gap, margin and padding is one of these */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  /* a card's padding, on all sides */
+  --card-pad: 20px;
+
+  /* radii: checkbox, menu item and row, menu and tile, card and dialog; controls are pills */
+  --radius-xs: 5px;
+  /* bars, small icon boxes and pictures */
+  --radius-inner: 10px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* the only type sizes: 14 text, 12 small, 16 card title, 18 dialog title, 24 page title, 30 big figures */
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-30: 30px;
+
+  /* controls: one height per size; a button is as wide as its label */
+  --h-md: 32px;
+  --h-sm: 28px;
+  --btn-wide: 208px;
+  --btn-sm: 120px;
+  --w-select: 240px;
+  --w-search: 320px;
+  /* a number typed in a setting; the wide one holds a long one */
+  --w-num: 96px;
+  --w-num-wide: 144px;
+  /* the status column of a list or a card row; an app may set its own (see pages.css) */
+  --slot-status: 184px;
+  /* the two badges of a card (EntityCard `pills`) */
+  --slot-pill-1: 124px;
+  --slot-pill-2: 168px;
+
+  --sidebar: 240px;
+  --scrollbar: 8px;
+  /* where a wide window's top edge stays, whatever it holds */
+  --modal-top: clamp(16px, 8vh, 96px);
+  --modal-wide: 1100px;
+
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-pop: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --focus-ring: 0 0 0 1px #737373, 0 0 0 4px rgb(115 115 115 / 0.3);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 100ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 360ms;
+  --dur-5: 900ms;
+}
