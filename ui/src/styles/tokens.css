@@ -1,0 +1,102 @@
+/* SHARED DESIGN LAYER - the same, byte for byte, in every app of the family (see src/SHARED.md).
+   Every size, gap, radius, colour and motion of the interface comes from here.
+   The fonts are bundled: no network while the app runs. */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+:root {
+  --status-dot: 8px;
+  --settings-max: 1640px;
+  color-scheme: dark;
+
+  /* surfaces: higher = lighter, not a shadow */
+  --bg: #0B0B0C;
+  --bg-subtle: #101012;
+  --surface-1: #141416;
+  --surface-2: #1A1A1D;
+  --surface-3: #222226;
+
+  --border-subtle: #1F1F23;
+  --border: #2A2A2F;
+  --border-strong: #3A3A40;
+
+  --text-faint: #6B6B73;
+  --text-muted: #8E8E96;
+  --text-secondary: #B6B6BE;
+  --text-primary: #EDEDEF;
+
+  /* status: the colour itself for text and dots, 12 % of it under a badge */
+  --success: #4CC38A;
+  --warning: #E0A84E;
+  --danger: #E5636B;
+  --info: #6EA2E8;
+  --success-bg: rgb(76 195 138 / 0.12);
+  --success-line: rgb(76 195 138 / 0.36);
+  --warning-bg: rgb(224 168 78 / 0.12);
+  --warning-line: rgb(224 168 78 / 0.36);
+  --danger-bg: rgb(229 99 107 / 0.12);
+  --danger-line: rgb(229 99 107 / 0.36);
+  --hover: rgb(255 255 255 / 0.04);
+
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* the 4/8 px grid: every gap, margin and padding is one of these */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  /* radii: badges, controls, popovers, cards, windows */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* the only type sizes: 14 text, 12 everything small, 16 / 20 / 24 titles and big figures */
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+
+  /* controls: one height and one width per size, whatever the language */
+  --h-md: 32px;
+  --h-sm: 28px;
+  --btn-md: 160px;
+  --btn-wide: 208px;
+  --btn-sm: 120px;
+  --w-select: 240px;
+  --w-search: 320px;
+  /* a number typed in a setting; the wide one holds a coordinate ("-122.419416") */
+  --w-num: 96px;
+  --w-num-wide: 144px;
+  /* the status column of a list or a card row; an app may set its own (see pages.css) */
+  --slot-status: 184px;
+  /* the two badges of a card (EntityCard `pills`) */
+  --slot-pill-1: 124px;
+  --slot-pill-2: 168px;
+
+  --sidebar: 240px;
+  --scrollbar: 8px;
+  /* where a window's top edge stays, whatever it holds */
+  --modal-top: clamp(16px, 8vh, 96px);
+  --modal-wide: 1100px;
+
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --highlight-top: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --focus-ring: 0 0 0 1px var(--border-strong), 0 0 0 4px rgb(255 255 255 / 0.06);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-1: 100ms;
+  --dur-2: 160ms;
+  --dur-3: 240ms;
+  --dur-4: 360ms;
+  --dur-5: 900ms;
+}

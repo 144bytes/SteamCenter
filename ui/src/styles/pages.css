@@ -1,0 +1,26 @@
+/* SteamCenter's own styles: only what the shared components don't cover (the idling bar, the profile, the sign-in
+   card), built from the shared tokens (tokens.css, components.css) - no colours or sizes of its own. */
+
+/* Its status column is wider than the default: "Last online on Oct 9, 2026" */
+:root { --slot-status: 216px; }
+
+/* A game running by hand: its stop button is in the active colour. */
+.ab.icon.ghost.on { color: var(--text-primary); }
+
+.idle-bar { display: flex; align-items: center; gap: var(--s5); }
+.idle-state { flex: 1; min-width: 0; display: flex; }
+
+.profile-card { display: flex; gap: var(--s4); align-items: center; }
+.avatar { width: 72px; height: 72px; border-radius: var(--radius-md); flex: 0 0 auto; }
+.profile-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s3); container-type: inline-size; }
+.profile-name { font-size: var(--fs-16); line-height: 24px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What the profile wears now, beside its picker. */
+.thumb {
+  width: 56px; height: var(--h-md); border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--surface-3); border: 1px solid var(--border-subtle); flex: 0 0 auto;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.sign-in { display: flex; flex-direction: column; gap: var(--s2); }
+.sign-in p { margin: 0; }
+.sign-in-actions { display: flex; gap: var(--s2); margin-top: var(--s2); flex-wrap: wrap; }

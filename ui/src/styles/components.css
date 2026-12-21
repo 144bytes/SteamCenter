@@ -1,0 +1,634 @@
+/* SHARED DESIGN LAYER - the same, byte for byte, in every app of the family (see src/SHARED.md). */
+
+/* -- buttons: one component, fixed geometry per size ----------------- */
+.ab {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--s2); flex: 0 0 auto;
+  height: var(--h-md); width: var(--btn-md);
+  padding: 0 var(--s3); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary);
+  font-size: var(--fs-14); font-weight: 500; line-height: 20px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-decoration: none; user-select: none;
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--dur-1); transition-timing-function: var(--ease-out);
+}
+.ab > span { overflow: hidden; text-overflow: ellipsis; }
+.ab > .i { color: var(--text-muted); transition: color var(--dur-1) var(--ease-out); }
+.ab:hover:not(:disabled) > .i { color: inherit; }
+/* For labels longer than the standard width ("Check for updates" in Russian). */
+.ab.wide { width: var(--btn-wide); }
+.ab.sm { height: var(--h-sm); width: var(--btn-sm); }
+.ab:hover:not(:disabled) { background: var(--surface-3); border-color: var(--border-strong); }
+.ab:disabled { opacity: .4; cursor: not-allowed; }
+/* A label that doesn't fit its button, in development and the demo only (see Button.tsx): shorten the label. */
+.ab[data-overflow] { outline: 1px solid var(--danger); outline-offset: 1px; }
+
+/* No accent colour: the main button is the text colour turned over. */
+.ab.primary { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg); }
+.ab.primary > .i { color: inherit; }
+.ab.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-primary) 86%, var(--bg));
+  border-color: color-mix(in srgb, var(--text-primary) 86%, var(--bg));
+}
+
+/* Text actions: no frame, no fill until hovered. */
+.ab.ghost, .ab.ghost-danger { background: transparent; border-color: transparent; }
+.ab.ghost { color: var(--text-muted); }
+.ab.ghost-danger { color: var(--danger); }
+.ab.ghost:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; color: var(--text-primary); }
+.ab.ghost-danger:hover:not(:disabled) { background: var(--danger-bg); border-color: transparent; }
+.ab.ghost-danger > .i { color: inherit; }
+
+.ab.danger { color: var(--danger); }
+.ab.danger > .i { color: inherit; }
+.ab.danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger-line); }
+
+.ab.icon { width: var(--h-md); padding: 0; }
+.ab.icon.ghost.destructive:hover:not(:disabled) { color: var(--danger); background: var(--danger-bg); }
+.ab.icon.sm { width: var(--h-sm); }
+.ab.icon.ghost { color: var(--text-faint); }
+.ab.icon.ghost > .i { color: inherit; }
+.ab.icon.ghost:hover:not(:disabled) { color: var(--text-primary); }
+
+.link {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--text-primary); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong);
+  transition: text-decoration-color var(--dur-1) var(--ease-out);
+}
+.link:hover { text-decoration-color: var(--text-primary); }
+
+/* -- fields ---------------------------------------------------------- */
+.field { display: block; margin: 0 0 var(--s4); }
+.field:last-child { margin-bottom: 0; }
+.field-label {
+  display: block; font-size: var(--fs-12); line-height: 16px; color: var(--text-muted);
+  margin-bottom: var(--s2);
+}
+/* The unit of a number, after its caption: "Interval · sec". */
+.field-label-unit, .setting-label-unit {
+  color: var(--text-faint); font-size: var(--fs-12); white-space: nowrap;
+}
+.field-label-unit::before, .setting-label-unit::before {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: var(--s1); height: var(--s1); border-radius: 50%;
+  margin-inline: var(--s1); background: currentColor;
+}
+.field-hint { display: block; font-size: var(--fs-12); line-height: 16px; color: var(--text-muted); margin-top: var(--s1); }
+
+/* Inputs are one step below whatever they stand on. */
+.input, .select {
+  width: 100%; height: var(--h-md); background: var(--bg-subtle); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 0 var(--s3); font-size: var(--fs-14); outline: none;
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.input:hover:not(:disabled), .select:hover:not(:disabled) { border-color: var(--border-strong); }
+.input:focus, .select:focus, .input:focus-visible, .select:focus-visible { border-color: var(--border-strong); box-shadow: var(--focus-ring); }
+.input:disabled, .select:disabled { opacity: .5; cursor: not-allowed; }
+.input::placeholder { color: var(--text-faint); }
+/* A value the app will refuse: the frame says so before Save does. */
+.input.invalid, .input.invalid:hover:not(:disabled) { border-color: var(--danger-line); }
+/* Keys, codes, addresses typed in. */
+.input.mono { font-family: var(--font-mono); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+/* A number: one width everywhere; its unit is in the label (`.setting-label-unit`). */
+.input.num { width: var(--w-num); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.input.num.wide { width: var(--w-num-wide); }
+/* a picker has one width on every page; a field beside pickers takes it too */
+.select.pick, .input.pick { width: var(--w-select); flex: 0 0 auto; }
+/* In a window's form a picker takes the form's width, so long choices are read whole. */
+.modal .field .select.pick, .data-table .select.pick { width: 100%; min-width: 0; }
+/* the search narrows when its row has no room for the actions */
+.input.search { width: auto; flex: 1 1 144px; max-width: var(--w-search); text-overflow: ellipsis; }
+textarea.input { height: auto; padding: var(--s2) var(--s3); resize: vertical; line-height: 20px; }
+
+/* Two fields side by side: latitude and longitude, API ID and API hash. */
+.field-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s3); margin: 0 0 var(--s4); }
+.field-row:last-child { margin-bottom: 0; }
+.field-row > .field { min-width: 0; margin-bottom: 0; }
+.range { display: inline-flex; align-items: center; gap: var(--s2); }
+.range-sep { color: var(--text-faint); }
+
+/* The arrow is drawn here so a select matches the inputs; the option list stays native (keyboard, touch). */
+.select {
+  appearance: none; -webkit-appearance: none;
+  padding-right: var(--s6); cursor: pointer; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%238E8E96' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--s2) center;
+  background-size: 16px 16px;
+}
+.select option { background: var(--surface-2); color: var(--text-primary); }
+
+.switch {
+  display: inline-flex; align-items: center; gap: var(--s2); cursor: pointer;
+  user-select: none; min-height: var(--h-sm); white-space: nowrap; flex: 0 0 auto;
+  font-size: var(--fs-14); color: var(--text-secondary);
+}
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch-track {
+  width: 32px; height: 20px; border-radius: 10px; background: var(--surface-3);
+  border: 1px solid var(--border-strong); position: relative; flex: 0 0 auto;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.switch-thumb {
+  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--text-muted);
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+.switch input:checked + .switch-track { background: var(--text-primary); border-color: var(--text-primary); }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(12px); background: var(--bg); }
+.switch input:focus-visible + .switch-track { box-shadow: var(--focus-ring); }
+.switch:has(input:disabled) { cursor: not-allowed; opacity: .4; }
+/* A command is on its way: the thumb pulses whatever the motion setting, like the busy dot. */
+.switch.busy .switch-thumb { animation: pulse 1.6s var(--ease-in-out) infinite; }
+
+/* The native box, light on dark like the main button. */
+.check { width: 16px; height: 16px; margin: 0; accent-color: var(--text-primary); cursor: pointer; flex: 0 0 auto; }
+.check:disabled { cursor: not-allowed; opacity: .4; }
+
+.form-error {
+  background: var(--danger-bg); border: 1px solid var(--danger-line);
+  color: var(--danger); border-radius: var(--radius-md); padding: var(--s2) var(--s3);
+  font-size: var(--fs-14); line-height: 20px; margin: 0 0 var(--s4);
+}
+
+/* -- settings: label and hint on the left, a fixed-width control right - */
+.settings-layout { width: 100%; max-width: var(--settings-max); display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: var(--s5); align-items: start; }
+
+.tabs { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.tab { padding: 0 var(--s3); }
+
+.settings-group + .settings-group { margin-top: var(--s2); }
+.settings-group-title {
+  font-size: var(--fs-12); line-height: 16px; font-weight: 500; color: var(--text-muted);
+  margin: var(--s4) 0 0;
+}
+.setting-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s5); align-items: center;
+  padding: var(--s4) 0; border-top: 1px solid var(--border-subtle);
+}
+.settings-group-title + .setting-row,
+.settings-group > .setting-row:first-child { border-top: 0; }
+/* The card sets the room at its edges: no room above the first row, none below the last. */
+.settings-group:first-child > .settings-group-title:first-child { margin-top: 0; }
+.settings-group:first-child > .setting-row:first-child { padding-top: 0; }
+.settings-group:last-child > .setting-row:last-child { padding-bottom: 0; }
+.setting-label { font-size: var(--fs-14); line-height: 20px; color: var(--text-primary); }
+/* "Trigger threshold · joins per second": the unit is in the words, so every control ends on one line. */
+.setting-hint { font-size: var(--fs-12); line-height: 16px; color: var(--text-muted); margin-top: 2px; }
+.setting-control { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); }
+/* A wide control (a list, a text) stands under the words, as wide as the row. */
+.setting-row.block { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.setting-row.block > .setting-control { justify-content: stretch; }
+.setting-row.block > .setting-control > * { flex: 1; min-width: 0; }
+/* Two pickers or buttons for one setting stand one under the other. */
+.setting-control:has(> .pick + .pick) { flex-direction: column; align-items: stretch; }
+.setting-buttons { display: flex; flex-direction: column; gap: var(--s2); }
+/* Leave room for the label when a wide input and the navigation share a narrow page. */
+@media (max-width: 1180px) {
+  .settings-layout .setting-row:has(> .setting-control > .w-wide) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .settings-layout .setting-control > .w-wide { flex: 1; min-width: 0; }
+}
+/* A narrow window: tabs and pickers give up width to the labels. */
+@media (max-width: 1000px) {
+  :root { --w-select: 200px; }
+  .settings-layout { grid-template-columns: 140px minmax(0, 1fr); }
+}
+
+/* -- status: one dot and one word ------------------------------------ */
+.dot {
+  display: inline-block; width: var(--status-dot); height: var(--status-dot); border-radius: 50%;
+  flex: 0 0 auto; vertical-align: middle;
+}
+.dot.ok { background: var(--success); }
+.dot.err { background: var(--danger); }
+.dot.idle { background: var(--text-faint); }
+.dot.warn { background: var(--warning); }
+/* With the spinner, the only endless animation: it runs whatever the motion setting. */
+.dot.busy { background: var(--text-muted); animation: pulse 1.6s var(--ease-in-out) infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+.status { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; max-width: 100%; }
+.status-text { font-size: var(--fs-14); line-height: 20px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-foot .status-text { font-size: var(--fs-12); line-height: 16px; color: var(--text-muted); }
+
+/* The dot's tooltip (Tooltip): lives in <body>, so no card or scrolling pane cuts it off. */
+.tip { display: inline-flex; align-items: center; }
+.tip-body {
+  position: fixed;
+  background: var(--surface-3); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: var(--s2) var(--s3); font-size: var(--fs-12); line-height: 16px;
+  width: max-content; max-width: min(420px, calc(100vw - var(--s5)));
+  z-index: 200; box-shadow: var(--shadow-pop); text-align: left;
+  pointer-events: auto; user-select: text; cursor: text;
+}
+.tip-body .tip-line { display: flex; gap: var(--s2); align-items: flex-start; }
+.tip-body .tip-line + .tip-line { margin-top: var(--s1); }
+.tip-body .tip-line .dot { margin-top: 4px; }
+
+/* -- notice: news inside a page or a card, with what can be done about it (Notice) */
+/* A warning or an error takes its colour on 12 % of itself, never a bright fill. */
+.notice {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3);
+  padding: var(--s3) var(--s4); border-radius: var(--radius-md);
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: var(--fs-14); line-height: 20px; color: var(--text-secondary);
+}
+.notice.warn { background: var(--warning-bg); border-color: var(--warning-line); color: var(--warning); }
+.notice.err { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger); }
+.notice-text { flex: 1 1 240px; min-width: 0; }
+.notice-sub { display: block; font-size: var(--fs-12); line-height: 16px; color: var(--text-muted); margin-top: 2px; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-left: auto; }
+
+/* -- facts: label over value (Meta) ---------------------------------- */
+.meta-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--s5); }
+/* Labels share one row and values the next, so a label that wraps doesn't push its value out of line. */
+.meta-row > * { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+/* A fifth fact starts a second row, one gap below the first. */
+.meta-row > :nth-child(n + 5) { margin-top: var(--s4); }
+/* In a narrow block the facts go in two rows rather than cut short. */
+.card { container-type: inline-size; }
+@container (max-width: 480px) {
+  .meta-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meta-row > :nth-child(n + 3) { margin-top: var(--s4); }
+}
+.meta-label { color: var(--text-muted); font-size: var(--fs-12); line-height: 16px; margin-bottom: 2px; }
+.meta-value { font-size: var(--fs-14); line-height: 20px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta-value.num { font-size: var(--fs-12); }
+/* NoValue: the same muted dash in facts and cells, in the text font even in a mono column. */
+.no-value { color: var(--text-muted); font-family: var(--font-sans); font-size: var(--fs-14); font-variant-numeric: normal; }
+/* The summary at the top of a page. */
+.meta-row.big .meta-value {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-24); line-height: 32px;
+  font-weight: 500; letter-spacing: -0.02em; margin-left: -1px;
+}
+
+/* -- lists (ItemList, ItemRow) --------------------------------------- */
+/* The head and every row share one set of columns, so ticks, pictures and actions line up. */
+.item-list {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--highlight-top); overflow: hidden; container-type: inline-size;
+}
+/* In a narrow list the status column gives up width and the name is cut short; the buttons keep their width. */
+.item-list, .card {
+  --col-status: minmax(88px, min(var(--slot-status), 22cqw));
+  --col-action: max-content;
+}
+.item-list-head, .item-row {
+  display: grid; align-items: center; gap: var(--s3); padding: 0 var(--s4);
+  grid-template-columns: 16px minmax(0, 1fr) var(--col-status) var(--col-action);
+}
+.item-list-head {
+  height: 40px; border-bottom: 1px solid var(--border); font-size: var(--fs-12); color: var(--text-muted);
+  font-variant-numeric: tabular-nums; grid-template-columns: 16px 1fr auto;
+}
+.item-row { height: 52px; border-top: 1px solid var(--border-subtle); transition: background-color var(--dur-1) var(--ease-out); }
+/* A list without states: its names take the room of the status column. */
+.item-row.no-status { grid-template-columns: 16px minmax(0, 1fr) var(--col-action); }
+.item-rows > .item-row:first-child { border-top: 0; }
+.item-row:hover { background: var(--hover); }
+.item-row.checked { background: var(--surface-2); }
+.item-list-empty { padding: var(--s5) var(--s4); text-align: center; font-size: var(--fs-14); }
+
+.item-identity { display: flex; align-items: center; min-width: 0; gap: var(--s3); }
+.item-pic {
+  width: 32px; height: 32px; border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--surface-3); display: block; flex: 0 0 auto;
+}
+.item-pic.wide { width: 96px; height: 36px; }
+.item-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item-id { min-width: 0; }
+.item-name { font-weight: 500; color: var(--text-primary); line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-sub { color: var(--text-muted); font-size: var(--fs-12); line-height: 16px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-status { min-width: 0; display: flex; }
+.item-action { display: flex; gap: var(--s1); }
+
+.filters { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+/* The actions after the spacer keep to the right, also when a narrow window wraps them. */
+.filters > .spacer + * { margin-left: auto; }
+.filters .switch { margin-left: var(--s2); }
+/* Actions that move to the next line together. */
+.filter-actions { display: flex; gap: var(--s2); }
+
+/* -- expandable cards (EntityCard) ----------------------------------- */
+/* In a narrow window the status gives up width first, then the name (never below 120 px: at 960 a card with two
+   buttons still shows its name); the buttons keep their width. */
+.entity {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--highlight-top); overflow: hidden;
+  --entity-pick: ;
+  --entity-pills: ;
+  --entity-acts: auto;
+  --entity-cols: var(--entity-pick) 16px 28px minmax(120px, 1fr) var(--entity-pills)
+                 minmax(80px, var(--slot-status)) var(--entity-acts);
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.entity.pick { --entity-pick: 16px; }
+.entity.pills { --entity-pills: var(--slot-pill-1) var(--slot-pill-2); }
+.entity:has(> .entity-head:hover) { border-color: var(--border-strong); }
+/* Something is wrong with it (under attack, no connection). */
+.entity.alert, .entity.alert:has(> .entity-head:hover) { border-color: var(--danger-line); }
+.entity.alert .entity-badge { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger); }
+.entity-head {
+  display: grid; grid-template-columns: var(--entity-cols); align-items: center; gap: var(--s3);
+  height: 56px; padding: 0 var(--s4); cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.entity-head:hover { background: var(--hover); }
+.chevron { color: var(--text-faint); transition: color var(--dur-1) var(--ease-out); }
+.chevron.open { transform: rotate(90deg); }
+.entity-head:hover .chevron { color: var(--text-primary); }
+.entity-pick { display: flex; }
+.entity-id { min-width: 0; }
+.entity-name { font-weight: 500; color: var(--text-primary); line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entity-sub {
+  color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-12); line-height: 16px;
+  font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.entity-head > .pill { justify-content: center; overflow: hidden; text-overflow: ellipsis; }
+.pill.slot-1 { width: var(--slot-pill-1); }
+.pill.slot-2 { width: var(--slot-pill-2); }
+/* In a narrower window the badges give their room to the name. */
+@media (max-width: 1320px) {
+  .entity.pills { --entity-pills: ; }
+  .entity-head > .pill { display: none; }
+}
+.entity-status { min-width: 0; display: flex; }
+.entity-action { display: flex; }
+/* An open card: facts, sections, the foot - 24 apart. */
+.entity-body { border-top: 1px solid var(--border-subtle); padding: var(--s5); }
+.entity-body > * + * { margin-top: var(--s5); }
+/* Facts and the card's own actions in one row. */
+.entity-body-row { display: flex; align-items: center; gap: var(--s3); }
+.entity-body-row > .meta-row { flex: 1; min-width: 0; }
+.entity-badge {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border-subtle); color: var(--text-muted);
+}
+
+/* -- picking several records at once (BulkBar): what can be done with all of them ---- */
+.bulk-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  background: var(--surface-2); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+.bulk-count { font-size: var(--fs-12); color: var(--text-muted); width: 120px; flex: 0 0 auto; }
+
+/* -- tables (DataTable): the one table of the family -------------------- */
+/* The cells bring the padding (16 px on either side). A table too narrow for its columns scrolls sideways inside its
+   frame, never the page. */
+.data-table-wrap {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--highlight-top); overflow-x: auto; overflow-y: hidden; min-width: 0;
+}
+.data-table {
+  width: 100%; table-layout: fixed; border-collapse: collapse;
+  font-size: var(--fs-14); line-height: 20px; font-variant-numeric: tabular-nums;
+}
+.data-table th {
+  height: 36px; padding: 0 var(--s4); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 400; font-size: var(--fs-12); line-height: 16px; color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  height: 40px; padding: 0 var(--s4); text-align: left; vertical-align: middle; color: var(--text-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border-top: 1px solid var(--border-subtle); transition: background-color var(--dur-1) var(--ease-out);
+}
+.data-table.tall td { height: 48px; }
+.data-table tbody tr:first-child td { border-top: 0; }
+.data-table tbody tr:hover > td { background: var(--hover); }
+.data-table tbody tr.clickable { cursor: pointer; }
+/* A row that opens something takes the keyboard too: Tab to it, Enter or Space. */
+.data-table tbody tr.clickable:focus-visible { box-shadow: none; }
+.data-table tbody tr.clickable:focus-visible > td { background: var(--hover); box-shadow: inset 0 1px 0 var(--border-strong), inset 0 -1px 0 var(--border-strong); }
+.data-table tbody tr.picked > td, .data-table tbody tr.open > td { background: var(--surface-2); }
+/* Figures keep to the right of their column, head and all. */
+.data-table .right { text-align: right; }
+.data-table td.right { font-family: var(--font-mono); font-size: var(--fs-12); }
+/* Only a narrow first column with one tick. */
+.data-table .center { text-align: center; }
+.data-table .center > .check { vertical-align: middle; }
+.data-table b { font-weight: 500; color: var(--text-primary); }
+.data-table col.data-table-pick { width: calc(16px + 2 * var(--s4)); }
+/* The actions: as wide as what they hold, flush with the right edge. */
+.data-table col.data-table-acts.has-main { width: calc(var(--btn-sm) + 2 * var(--s4)); }
+.data-table col.data-table-acts.has-menu { width: calc(var(--h-sm) + 2 * var(--s4)); }
+.data-table col.data-table-acts.has-main.has-menu { width: calc(var(--btn-sm) + var(--s1) + var(--h-sm) + 2 * var(--s4)); }
+.data-table td.data-table-actions { overflow: visible; text-align: right; }
+.data-table-actions-row { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--s1); vertical-align: middle; }
+/* A row without "…" keeps its place, so the buttons of all rows line up. */
+.data-table-menu-slot { width: var(--h-sm); flex: 0 0 auto; }
+.cell-main { display: flex; flex-direction: column; min-width: 0; }
+.cell-title { font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-sub { color: var(--text-muted); font-size: var(--fs-12); line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What opens under a row: a well, the cells' padding at its sides. */
+.data-table tr.data-table-detail > td {
+  height: auto; padding: var(--s4); white-space: normal; overflow: visible;
+  background: var(--bg-subtle); border-top: 1px solid var(--border-subtle);
+}
+.data-table tr.data-table-detail:hover > td { background: var(--bg-subtle); }
+.data-table-foot {
+  padding: var(--s3) var(--s4); border-top: 1px solid var(--border-subtle);
+  font-size: var(--fs-12); line-height: 16px; color: var(--text-muted);
+}
+.data-table-empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--s3);
+  padding: var(--s5) var(--s4); text-align: center; color: var(--text-muted); font-size: var(--fs-14); line-height: 20px;
+}
+.data-table-placeholder:hover > td { background: none; }
+
+/* -- placeholders while the data is on its way --------------------------- */
+/* The shimmer runs whatever the motion setting, slower when motion is reduced. */
+.skeleton {
+  display: block; height: 12px; width: 60%; border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%; animation: shimmer 1.6s linear infinite;
+}
+td.right > .skeleton { margin-left: auto; width: 40%; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* -- badges: 20 px, radius 4, the status colour on 12 % of itself - never a bright fill */
+.pill, .flag {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--radius-xs);
+  font-family: var(--font-sans); font-size: var(--fs-12); line-height: 16px; white-space: nowrap; vertical-align: middle;
+  background: var(--surface-3); color: var(--text-muted);
+}
+.pill.active, .flag.ok { background: var(--success-bg); color: var(--success); }
+.pill.disconnected, .flag.warn { background: var(--warning-bg); color: var(--warning); }
+.flag.err { background: var(--danger-bg); color: var(--danger); }
+.flag { margin-left: var(--s2); cursor: default; }
+td > .flag:first-child { margin-left: 0; }
+
+/* -- popover menu ---------------------------------------------------- */
+/* RowMenu: the menu floats, fixed, under its button. */
+.row-menu { position: relative; display: inline-block; vertical-align: middle; }
+.menu {
+  position: fixed; z-index: 90; min-width: 200px;
+  background: var(--surface-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop); padding: var(--s1); display: flex; flex-direction: column;
+}
+.menu-item {
+  border: 0; background: none; text-align: left; height: var(--h-md); padding: 0 var(--s2);
+  border-radius: var(--radius-xs); cursor: pointer; color: var(--text-primary); font-size: var(--fs-14);
+  display: flex; align-items: center; gap: var(--s2);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.menu-item .i { color: var(--text-muted); }
+.menu-item:hover:not(:disabled) { background: var(--hover); }
+.menu-item.danger, .menu-item.danger .i { color: var(--danger); }
+.menu-item.danger:hover:not(:disabled) { background: var(--danger-bg); }
+.menu-item:disabled { opacity: .4; cursor: not-allowed; }
+
+/* -- meter: how full something is ------------------------------------ */
+/* Neutral while there is room, colour only when it runs out. */
+.meter { height: 4px; margin-top: var(--s2); border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.meter > span {
+  display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--text-faint);
+  transform-origin: left; transform: scaleX(var(--pct, 0));
+}
+.meter > span.warn { background: var(--warning); }
+.meter > span.err { background: var(--danger); }
+
+/* -- modal ----------------------------------------------------------- */
+/* The top edge is pinned, so a window grows downwards only. A flex column gives it a definite width, so a long
+   unbroken line can't push it aside. */
+.overlay {
+  position: fixed; inset: 0; background: rgb(0 0 0 / 0.6);
+  display: flex; flex-direction: column; align-items: center; z-index: 100;
+  padding: var(--modal-top) var(--s5) var(--s5);
+}
+.modal {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); width: min(560px, 100%);
+  max-height: 100%; display: flex; flex-direction: column;
+  box-shadow: var(--shadow-pop), var(--highlight-top);
+}
+/* Tables (history, console). */
+.modal.wide { width: min(var(--modal-wide), 100%); }
+.modal-head {
+  height: 56px; padding: 0 var(--s3) 0 var(--s5); flex: 0 0 auto;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: var(--s3);
+}
+.modal-title { font-weight: 600; font-size: var(--fs-16); line-height: 24px; color: var(--text-primary); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The scrollbar's place is kept (taken back from the padding), so a body that starts to scroll does not re-wrap. */
+.modal-body {
+  padding: var(--s5) calc(var(--s5) - var(--scrollbar)) var(--s5) var(--s5);
+  overflow: auto; scrollbar-gutter: stable; overflow-wrap: anywhere; text-wrap: pretty;
+  font-size: var(--fs-14); line-height: 20px;
+}
+.modal-body > .filters { margin-bottom: var(--s2); }
+/* A window's buttons share its width equally, as in Windows 11 dialogs - the one place a button's width is not its
+   own. A wide window (tables) keeps its buttons at their own width, at the right. */
+.modal-foot {
+  padding: var(--s3) var(--s5); border-top: 1px solid var(--border); flex: 0 0 auto;
+  display: flex; gap: var(--s2); align-items: center;
+}
+.modal-foot > .ab, .modal-foot > .left { flex: 1 1 0; min-width: 0; width: auto; }
+.modal-foot > .left { display: flex; }
+.modal-foot > .left > .ab { flex: 1 1 0; min-width: 0; width: auto; }
+.modal.wide .modal-foot { flex-wrap: wrap; justify-content: flex-end; }
+.modal.wide .modal-foot > .ab { flex: 0 0 auto; width: var(--btn-md); }
+.modal.wide .modal-foot > .left { flex: 1 1 auto; margin-right: auto; }
+.modal.wide .modal-foot > .left > .ab { flex: 0 0 auto; width: var(--btn-md); }
+
+/* -- logs ------------------------------------------------------------ */
+.page:has(> .log-view) { min-height: 100%; }
+.filters:has(+ .log-view) select.pick { width: auto; max-width: 100%; }
+.log-view {
+  background: var(--bg-subtle); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: var(--s3) var(--s4); flex: 1 1 0; min-height: 160px;
+  overflow: auto; font-family: var(--font-mono); font-size: var(--fs-12); line-height: 20px;
+  font-variant-numeric: tabular-nums; color: var(--text-secondary);
+}
+.log-line { white-space: pre-wrap; word-break: break-word; }
+.log-line.WARNING { color: var(--warning); }
+.log-line.ERROR { color: var(--danger); }
+.log-ts { color: var(--text-faint); }
+.log-mod { color: var(--text-muted); }
+
+/* -- busy: a spinner and the words for what is going on (Busy) ------- */
+/* The spinner turns whatever the motion setting, and never stands without words. */
+.spinner {
+  width: 12px; height: 12px; border: 2px solid var(--border-strong);
+  border-top-color: var(--text-primary); border-radius: 50%;
+  animation: spin .8s linear infinite; display: inline-block; flex: 0 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.busy { display: flex; align-items: center; gap: var(--s2); min-width: 0; color: var(--text-muted); font-size: var(--fs-14); line-height: 20px; }
+.busy-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.busy.quiet { font-size: var(--fs-12); line-height: 16px; }
+
+/* -- reordering by dragging (useSortable) ---------------------------- */
+.sortable-list { position: relative; }
+.sortable-list.is-dragging, .sortable-list.is-dragging * { cursor: grabbing; user-select: none; }
+.sortable.dragging { position: relative; z-index: 2; }
+/* A card being carried: the one place a card gets a shadow. */
+.sortable.dragging > * { box-shadow: var(--shadow-pop); border-color: var(--border-strong); }
+
+/* -- motion ---------------------------------------------------------- */
+/* Decorative motion: opacity, transform and a little blur only, so nothing is laid out again. Leaving is not
+   animated. Without this block every element stands in its final state. */
+@media (prefers-reduced-motion: no-preference) {
+  .ab { transition-property: background-color, border-color, color, transform; }
+  .ab:active:not(:disabled) { transform: scale(0.98); }
+  .switch-thumb { transition: transform var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out); }
+  .chevron { transition: transform var(--dur-2) var(--ease-out), color var(--dur-1) var(--ease-out); }
+  .meter > span { animation: meter-in var(--dur-5) var(--ease-out); }
+
+  .overlay { animation: fade-in var(--dur-3) var(--ease-out); }
+  /* It grows from its top edge: content added while it arrives doesn't move the window. */
+  .modal { animation: modal-in var(--dur-4) var(--ease-out); transform-origin: top center; }
+  .entity-body { animation: rise-in var(--dur-3) var(--ease-out); }
+  /* A popover grows out of the button that opened it (menus open under the button's right edge). */
+  .menu { animation: pop-in var(--dur-2) var(--ease-out); transform-origin: top right; }
+  /* Every set of rows arrives this way: its parent takes `rise` (useRise), rows come 35 ms apart, from the eighth
+     on together. */
+  .rise > * { animation: rise-in var(--dur-3) var(--ease-out) backwards; animation-delay: calc(var(--n) * 35ms); }
+}
+.rise > * { --n: 7; }
+.rise > :nth-child(1) { --n: 0; }
+.rise > :nth-child(2) { --n: 1; }
+.rise > :nth-child(3) { --n: 2; }
+.rise > :nth-child(4) { --n: 3; }
+.rise > :nth-child(5) { --n: 4; }
+.rise > :nth-child(6) { --n: 5; }
+.rise > :nth-child(7) { --n: 6; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(4px); filter: blur(4px); } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes meter-in { from { transform: scaleX(0); } }
+
+/* What says "still working" keeps moving when motion is reduced - only twice as slow. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 1.6s; }
+  .dot.busy { animation-duration: 3.2s; }
+  .switch.busy .switch-thumb { animation-duration: 3.2s; }
+  .skeleton { animation-duration: 3.2s; }
+}
+
+.settings-heading, .inline-actions { display: flex; align-items: center; gap: var(--s2); }
+.settings-heading { justify-content: space-between; margin-bottom: var(--s2); }
+.settings-heading .settings-group-title { margin: 0; }
+.settings-heading + .setting-row { border-top: 0; }
+.secret-field input::-ms-reveal { display: none; }
+.secret-field { position: relative; display: block; min-width: 0; max-width: 100%; }
+.secret-field .input { width: 100%; padding-right: 40px; }
+.secret-field > .tip { position: absolute; top: 0; right: 0; }
+.entity-head > .chevron-toggle { display: flex; color: var(--text-muted); cursor: pointer; padding: 0; border: 0; background: none; }
+.row-menu .menu { max-height: calc(100vh - 16px); overflow: auto; }
+
+.field > .secret-field input::-ms-reveal { display: none; }
+.secret-field { width: 100%; }
+.secret-field.invalid .input { border-color: var(--danger); }
